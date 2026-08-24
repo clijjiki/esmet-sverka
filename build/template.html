@@ -1,0 +1,1365 @@
+<meta charset="utf-8">
+<title>Сверка маркировки Есмет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+/* ===================================================================
+   Токены. Светлая тема — базовая, тёмные ветки только переопределяют.
+   =================================================================== */
+:root{
+  --bg:#EFF2F6;
+  --surface:#FFFFFF;
+  --surface2:#F6F8FB;
+  --line:#DCE2EA;
+  --line-strong:#C3CCD8;
+  --ink:#111823;
+  --muted:#5C6673;
+  --accent:#1B4FD8;
+  --accent-ink:#FFFFFF;
+  --accent-wash:rgba(27,79,216,.09);
+  --ok:#0F7F58;
+  --ok-wash:rgba(15,127,88,.10);
+  --warn:#9C620B;
+  --warn-wash:rgba(156,98,11,.12);
+  --crit:#BC3428;
+  --crit-wash:rgba(188,52,40,.10);
+  --shadow:0 1px 2px rgba(17,24,35,.05), 0 8px 24px rgba(17,24,35,.06);
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B0F15;
+    --surface:#141A23;
+    --surface2:#1A212C;
+    --line:#252F3C;
+    --line-strong:#364354;
+    --ink:#E3E9F1;
+    --muted:#8B97A8;
+    --accent:#5E8CFF;
+    --accent-ink:#0B0F15;
+    --accent-wash:rgba(94,140,255,.14);
+    --ok:#42C08A;
+    --ok-wash:rgba(66,192,138,.14);
+    --warn:#D9A03C;
+    --warn-wash:rgba(217,160,60,.15);
+    --crit:#F26A5E;
+    --crit-wash:rgba(242,106,94,.14);
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B0F15;
+  --surface:#141A23;
+  --surface2:#1A212C;
+  --line:#252F3C;
+  --line-strong:#364354;
+  --ink:#E3E9F1;
+  --muted:#8B97A8;
+  --accent:#5E8CFF;
+  --accent-ink:#0B0F15;
+  --accent-wash:rgba(94,140,255,.14);
+  --ok:#42C08A;
+  --ok-wash:rgba(66,192,138,.14);
+  --warn:#D9A03C;
+  --warn-wash:rgba(217,160,60,.15);
+  --crit:#F26A5E;
+  --crit-wash:rgba(242,106,94,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Archivo,"Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0;font-weight:600;text-wrap:balance}
+button{font:inherit;color:inherit}
+input{font:inherit}
+.hidden{display:none !important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ================================ шапка ================================ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--line);
+}
+.identity{display:flex;align-items:center;gap:12px;min-width:0}
+.dm{
+  display:grid;grid-template-columns:repeat(4,4px);grid-template-rows:repeat(4,4px);
+  gap:2px;padding:6px;background:var(--ink);border-radius:7px;flex:none;
+}
+.dm i{background:var(--bg);border-radius:1px}
+.dm i.off{background:transparent}
+.identity h1{font-size:16px;letter-spacing:-.01em}
+.identity p{margin:0;font-size:12px;color:var(--muted)}
+.bar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.btn{
+  border:1px solid var(--line-strong);background:var(--surface);
+  padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13.5px;font-weight:500;
+  transition:border-color .12s, background .12s, color .12s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.solid:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.quiet:hover{color:var(--crit);border-color:var(--line)}
+.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
+
+/* ================================ каркас ================================ */
+.wrap{max-width:1500px;margin:0 auto;padding:18px 20px 40px;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:13px 16px;border-bottom:1px solid var(--line);
+}
+.panel-head h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+/* ============================ главный экран ============================ */
+.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.home-head h2{font-size:24px;letter-spacing:-.02em}
+.home-head p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.total{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+.total .lab{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin-bottom:4px}
+.total .val{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.total.good .val{color:var(--ok)}
+.total.hero .val{color:var(--accent)}
+
+.newshop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px 16px}
+.newshop input{
+  flex:1;min-width:220px;padding:10px 13px;border:1px solid var(--line-strong);border-radius:8px;
+  background:var(--surface2);color:var(--ink);outline:none;font-size:14px;
+}
+.newshop input:focus{border-color:var(--accent)}
+
+.shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:14px}
+.shop{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:15px 16px;cursor:pointer;
+  display:flex;flex-direction:column;gap:9px;transition:border-color .12s, transform .12s;
+}
+.shop:hover{border-color:var(--accent);transform:translateY(-1px)}
+.shop.done{border-left:3px solid var(--ok)}
+.shop-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.shop h3{font-size:15.5px;letter-spacing:-.01em;word-break:break-word}
+.shop .tools{display:flex;gap:2px;flex:none}
+.tool{
+  width:26px;height:26px;border:0;background:transparent;color:var(--muted);
+  border-radius:6px;cursor:pointer;font-size:13px;line-height:1;
+}
+.tool:hover{background:var(--surface2);color:var(--ink)}
+.tool.del:hover{background:var(--crit-wash);color:var(--crit)}
+.shop .meta{font-size:12px;color:var(--muted);word-break:break-word}
+.shop .nums{display:flex;align-items:baseline;gap:7px}
+.shop .nums b{
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;
+  font-size:26px;font-weight:700;color:var(--accent);letter-spacing:-.02em;line-height:1;
+}
+.shop.done .nums b{color:var(--ok)}
+.shop .nums span{font-size:12px;color:var(--muted)}
+.rename{
+  width:100%;padding:7px 9px;border:1px solid var(--accent);border-radius:7px;
+  background:var(--surface2);color:var(--ink);outline:none;font-size:14.5px;font-weight:600;
+}
+.bar{height:6px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .25s}
+.empty-note{
+  padding:30px 20px;text-align:center;color:var(--muted);font-size:14px;
+  border:1.5px dashed var(--line-strong);border-radius:var(--radius);background:var(--surface2);
+}
+
+/* ============================ загрузка списка ============================ */
+.intro{max-width:760px;margin:12px auto;width:100%}
+.intro .lede{padding:20px 20px 4px}
+.intro .lede h2{font-size:22px;text-transform:none;letter-spacing:-.02em;color:var(--ink)}
+.intro .lede p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:56ch}
+.drop{
+  margin:16px;padding:30px 20px;border:1.5px dashed var(--line-strong);border-radius:var(--radius);
+  background:var(--surface2);text-align:center;cursor:pointer;transition:border-color .12s, background .12s;
+}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-wash)}
+.drop strong{display:block;font-size:15px;margin-bottom:3px}
+.drop span{font-size:13px;color:var(--muted)}
+.paste{margin:0 16px 16px}
+.paste summary{cursor:pointer;font-size:13px;color:var(--muted);padding:6px 0;list-style:none}
+.paste summary::-webkit-details-marker{display:none}
+.paste summary::before{content:"+ ";color:var(--accent)}
+.paste[open] summary::before{content:"– "}
+.paste textarea{
+  width:100%;margin:8px 0;padding:11px;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface2);color:var(--ink);resize:vertical;
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12.5px;
+}
+.note{margin:0 16px 16px;padding:11px 13px;border-radius:8px;font-size:13px;
+  background:var(--ok-wash);color:var(--ok);border:1px solid transparent}
+.note.bad{background:var(--crit-wash);color:var(--crit)}
+
+/* ============================ полоса вердикта ============================ */
+.verdict{
+  position:sticky;top:0;z-index:40;
+  display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:14px;align-items:stretch;
+  padding:14px 16px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+}
+#scan{
+  width:100%;height:100%;min-height:62px;padding:14px 16px;
+  border:2px solid var(--line-strong);border-radius:8px;
+  background:var(--surface2);color:var(--ink);
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:15px;
+  outline:none;transition:border-color .12s, box-shadow .12s;
+}
+#scan:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-wash)}
+#scan::placeholder{color:var(--muted)}
+
+.readout{
+  display:flex;align-items:center;gap:14px;min-width:0;
+  padding:12px 16px;border-radius:8px;border:1px solid var(--line);
+  background:var(--surface2);transition:background .18s, border-color .18s;
+}
+.readout .sign{
+  width:34px;height:34px;flex:none;border-radius:8px;display:grid;place-items:center;
+  font-size:17px;font-weight:700;background:var(--line);color:var(--muted);
+}
+.readout .lines{min-width:0}
+.readout .head{font-size:15px;font-weight:600;line-height:1.25}
+.readout .sub{
+  font-size:11.5px;color:var(--muted);word-break:break-all;
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+.readout.ok{background:var(--ok-wash);border-color:var(--ok)}
+.readout.ok .sign{background:var(--ok);color:var(--surface)}
+.readout.ok .head{color:var(--ok)}
+.readout.dup{background:var(--warn-wash);border-color:var(--warn)}
+.readout.dup .sign{background:var(--warn);color:var(--surface)}
+.readout.dup .head{color:var(--warn)}
+.readout.bad{background:var(--crit-wash);border-color:var(--crit)}
+.readout.bad .sign{background:var(--crit);color:var(--surface)}
+.readout.bad .head{color:var(--crit)}
+@media (prefers-reduced-motion: no-preference){
+  .readout.pulse{animation:pulse .28s ease-out}
+  @keyframes pulse{from{transform:scale(.985)}to{transform:scale(1)}}
+}
+
+/* ================================ метрики ================================ */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:13px 15px;box-shadow:var(--shadow);
+}
+.metric.hero{border-color:var(--accent)}
+.metric .lab{
+  display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--muted);font-weight:600;margin-bottom:5px;
+}
+.metric .val{
+  display:block;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;line-height:1;letter-spacing:-.03em;
+}
+.metric.hero .val{font-size:38px;color:var(--accent)}
+.metric .foot{font-size:11.5px;color:var(--muted)}
+.metric.good .val{color:var(--ok)}
+.metric.bad .val{color:var(--crit)}
+
+.rail{display:flex;align-items:center;gap:12px}
+.track{flex:1;height:8px;border-radius:99px;background:var(--surface);border:1px solid var(--line);overflow:hidden;display:flex}
+.track .fill{background:var(--ok);transition:width .25s}
+.track .rest{background:var(--accent);opacity:.55;transition:width .25s}
+.rail .pct{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);min-width:44px;text-align:right}
+
+/* ================================ колонки ================================ */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.scroll{max-height:430px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;color:inherit;font-family:inherit}
+thead th{
+  position:sticky;top:0;z-index:2;background:var(--surface2);text-align:left;
+  padding:9px 14px;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);
+}
+tbody td{padding:9px 14px;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface2)}
+th.n,td.n{text-align:right;width:66px;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+th.w,td.w{width:120px}
+.drug{font-weight:500}
+.gtin{display:block;font-size:10.5px;color:var(--muted);font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.rest-n{font-weight:700;color:var(--accent)}
+.rest-n.zero{color:var(--ok);font-weight:500}
+#drugs tbody tr{cursor:pointer}
+#drugs tbody tr.full{opacity:.5}
+#drugs tbody tr.sel{background:var(--accent-wash)}
+.code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
+th.t,td.t{width:78px;color:var(--muted);white-space:nowrap;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+th.x,td.x{width:40px;text-align:right}
+.mini{background:none;border:0;color:var(--muted);cursor:pointer;padding:2px 5px;border-radius:5px;font-size:14px}
+.mini:hover{background:var(--crit-wash);color:var(--crit)}
+.blank{padding:34px 16px;text-align:center;color:var(--muted);font-size:13.5px}
+
+.tabs{display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{
+  background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
+  padding:10px 12px;cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px;
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.count{
+  font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;
+  font-size:11px;padding:1px 7px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);
+}
+.tab[aria-selected="true"] .count{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.seek{
+  width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface2);color:var(--ink);outline:none;font-size:13.5px;
+}
+.seek:focus{border-color:var(--accent)}
+.searchrow{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.searchrow .seek{flex:1;min-width:160px}
+.tally{font-size:12px;color:var(--muted);white-space:nowrap}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;max-width:100%;
+  padding:4px 6px 4px 11px;border-radius:99px;font-size:12.5px;
+  background:var(--accent-wash);border:1px solid var(--accent);color:var(--accent);
+}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{background:none;border:0;color:inherit;cursor:pointer;padding:0 3px;font-size:13px}
+.head-search{width:190px}
+
+.feed{list-style:none;margin:0;padding:12px 16px;display:flex;flex-direction:column;gap:5px}
+.feed li{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:6px 9px;border-radius:7px;background:var(--surface2)}
+.feed li b{width:6px;height:6px;border-radius:50%;flex:none;background:var(--muted)}
+.feed li.ok b{background:var(--ok)}
+.feed li.dup b{background:var(--warn)}
+.feed li.bad b{background:var(--crit)}
+.feed li .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed li .at{color:var(--muted);flex:none;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.feed li.none{justify-content:center;color:var(--muted);background:transparent}
+
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:90}
+.toast{
+  background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:8px;padding:10px 14px;font-size:13px;box-shadow:var(--shadow);max-width:340px;
+}
+.toast.ok{border-left-color:var(--ok)}
+.toast.bad{border-left-color:var(--crit)}
+
+@media(max-width:1080px){
+  .cols{grid-template-columns:1fr}
+  .verdict{grid-template-columns:1fr;position:static}
+}
+@media(max-width:700px){
+  .metrics,.totals{grid-template-columns:repeat(2,1fr)}
+  .wrap{padding:14px}
+  .head-search{width:140px}
+}
+</style>
+
+<header class="topbar">
+  <div class="identity">
+    <div class="dm" aria-hidden="true">
+      <i></i><i class="off"></i><i></i><i></i>
+      <i></i><i></i><i class="off"></i><i></i>
+      <i class="off"></i><i></i><i></i><i class="off"></i>
+      <i></i><i></i><i class="off"></i><i></i>
+    </div>
+    <div>
+      <h1 id="title">Сверка маркировки Есмет</h1>
+      <p id="ctx">аптеки не созданы</p>
+    </div>
+  </div>
+  <div class="bar-actions hidden" id="workActions">
+    <button class="btn" id="toHome">← Аптеки</button>
+    <button class="btn solid" id="expLeft">Выгрузить остаток</button>
+    <button class="btn" id="copyLeft">Копировать коды</button>
+    <button class="btn" id="expAll">Полный отчёт</button>
+    <button class="btn" id="again">Заменить список</button>
+    <button class="btn quiet" id="wipe">Очистить сканы</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ======================= ГЛАВНЫЙ ЭКРАН: АПТЕКИ ======================= -->
+  <div id="home" style="display:flex;flex-direction:column;gap:16px">
+
+    <div class="home-head">
+      <div>
+        <h2>Аптеки</h2>
+        <p>У каждой аптеки свой список из Есмет и свой прогресс сканирования</p>
+      </div>
+      <button class="btn solid" id="addShop">+ Добавить аптеку</button>
+    </div>
+
+    <section class="panel hidden" id="newShopBox">
+      <div class="newshop">
+        <input type="text" id="newShopName" placeholder="Название аптеки — например, «Аптека №3, Абая 15»" autocomplete="off">
+        <button class="btn solid" id="createShop">Создать</button>
+        <button class="btn" id="cancelShop">Отмена</button>
+      </div>
+    </section>
+
+    <div class="totals hidden" id="totals">
+      <div class="total"><span class="lab">Аптек</span><span class="val" id="tShops">0</span></div>
+      <div class="total"><span class="lab">Всего кодов</span><span class="val" id="tCodes">0</span></div>
+      <div class="total good"><span class="lab">Отсканировано</span><span class="val" id="tDone">0</span></div>
+      <div class="total hero"><span class="lab">Остаток на списание</span><span class="val" id="tLeft">0</span></div>
+    </div>
+
+    <div class="shops" id="shopGrid"></div>
+    <div class="empty-note hidden" id="noShops">
+      Пока ни одной аптеки. Нажмите «Добавить аптеку», дайте ей название — и загрузите список из Есмет.
+    </div>
+  </div>
+
+  <!-- ======================= ЭКРАН АПТЕКИ ======================= -->
+  <div id="shopView" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+
+    <section class="panel intro" id="intro">
+      <div class="lede">
+        <h2>Загрузите список кодов из Есмет</h2>
+        <p>Файл из сборщика КМ: первый столбец — код идентификации, второй — название лекарства.
+           Дальше сканируйте упаковки — то, что не отсканировалось, и есть остаток на списание.</p>
+      </div>
+
+      <div class="drop" id="drop" tabindex="0" role="button">
+        <input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" hidden>
+        <strong>Перетащите файл Excel или CSV</strong>
+        <span>или <button class="linkbtn" id="pick" type="button">выберите на компьютере</button></span>
+      </div>
+
+      <details class="paste">
+        <summary>Вставить коды текстом</summary>
+        <textarea id="raw" rows="6" placeholder="010467877000151021SER0000000001;Аспирин 500мг №20"></textarea>
+        <button class="btn" id="loadRaw" type="button">Загрузить из текста</button>
+      </details>
+
+      <div class="note hidden" id="note"></div>
+    </section>
+
+    <div id="work" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+
+      <div class="verdict">
+        <input type="text" id="scan" placeholder="Сканируйте DataMatrix…" autocomplete="off" spellcheck="false" aria-label="Поле сканера">
+        <div class="readout" id="readout">
+          <div class="sign" id="sign">⌁</div>
+          <div class="lines">
+            <div class="head" id="rhead">Готов к сканированию</div>
+            <div class="sub" id="rsub">поле держит фокус само — просто наводите сканер</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span class="lab">Всего в списке</span>
+          <span class="val" id="mTotal">0</span>
+          <span class="foot" id="fTotal">препаратов: 0</span>
+        </div>
+        <div class="metric good">
+          <span class="lab">Отсканировано</span>
+          <span class="val" id="mDone">0</span>
+          <span class="foot" id="fDone">0% списка</span>
+        </div>
+        <div class="metric hero">
+          <span class="lab">Остаток на списание</span>
+          <span class="val" id="mLeft">0</span>
+          <span class="foot" id="fLeft">препаратов с остатком: 0</span>
+        </div>
+        <div class="metric bad">
+          <span class="lab">Нет в списке</span>
+          <span class="val" id="mExtra">0</span>
+          <span class="foot">сканировали, но в Есмет нет</span>
+        </div>
+      </div>
+
+      <div class="rail">
+        <div class="track"><div class="fill" id="fill" style="width:0"></div><div class="rest" id="rest" style="width:100%"></div></div>
+        <span class="pct" id="pct">0%</span>
+      </div>
+
+      <div class="cols">
+        <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Препараты</h2>
+              <input type="search" class="seek head-search" id="seekDrug" placeholder="Найти препарат…" aria-label="Поиск препарата">
+            </div>
+            <div class="scroll">
+              <table id="drugs">
+                <thead><tr><th>Препарат</th><th class="n">Всего</th><th class="n">Скан</th><th class="n">Остаток</th><th class="w">Прогресс</th></tr></thead>
+                <tbody id="drugBody"></tbody>
+              </table>
+              <div class="blank hidden" id="drugBlank">Нет данных</div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2>Последние сканы</h2></div>
+            <ul class="feed" id="feed"><li class="none">пока пусто</li></ul>
+          </section>
+        </div>
+
+        <section class="panel" style="min-width:0">
+          <div class="panel-head">
+            <h2>Коды</h2>
+            <div class="chip hidden" id="chip"><span id="chipText"></span><button id="chipOff" type="button" aria-label="Снять фильтр">✕</button></div>
+          </div>
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" aria-selected="true" data-tab="left">Осталось <span class="count" id="cLeft">0</span></button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="done">Отсканировано <span class="count" id="cDone">0</span></button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="extra">Нет в списке <span class="count" id="cExtra">0</span></button>
+          </div>
+          <div class="searchrow">
+            <input type="search" class="seek" id="seekCode" placeholder="Поиск по коду или названию…" aria-label="Поиск по кодам">
+            <span class="tally" id="tally"></span>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Код идентификации</th><th>Название</th><th class="t">Время</th><th class="x"></th></tr></thead>
+              <tbody id="codeBody"></tbody>
+            </table>
+            <div class="blank hidden" id="codeBlank">Пусто</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ==== SheetJS (встроена локально — страница работает без интернета) ==== */
+/*__SHEETJS__*/
+</script>
+
+<script>
+(function () {
+'use strict';
+
+var LS = 'esmet_sverka_v4';
+var MAX_ROWS = 600, MAX_FEED = 8;
+
+/* Хранилище: несколько аптек, у каждой свой список и свой прогресс. */
+var DB = { v: 4, activeId: null, shops: [] };
+var shop = null;
+var idxKey = new Map(), idxPre = new Map(), idxRaw = new Map();
+var tab = 'left', pickedGtin = null, forceIntro = false, dl = null;
+
+var $ = function (id) { return document.getElementById(id); };
+
+/* ------------------------------------------------ нормализация кода ---- */
+var RU = {'й':'q','ц':'w','у':'e','к':'r','е':'t','н':'y','г':'u','ш':'i','щ':'o','з':'p','х':'[','ъ':']',
+'ф':'a','ы':'s','в':'d','а':'f','п':'g','р':'h','о':'j','л':'k','д':'l','ж':';','э':"'",
+'я':'z','ч':'x','с':'c','м':'v','и':'b','т':'n','ь':'m','б':',','ю':'.','ё':'`'};
+
+function layout(s) {
+  if (!/[а-яёА-ЯЁ]/.test(s)) return s;
+  var out = '';
+  for (var i = 0; i < s.length; i++) {
+    var ch = s[i], low = ch.toLowerCase();
+    if (RU[low]) out += (ch === low) ? RU[low] : RU[low].toUpperCase();
+    else out += ch;
+  }
+  return out;
+}
+function clean(v) {
+  return String(v == null ? '' : v)
+    .replace(/[\u001d\u241d\u00a0]/g, '')
+    .replace(/\\x1d|<GS>|&#29;/gi, '')
+    .replace(/^\]d2|^\]D2|^\]C1|^\]Q3/, '')
+    .replace(/[\s"'`]/g, '')
+    .trim();
+}
+/* КИЗ лекарства = 01 + GTIN(14) + 21 + серийный(13); хвост 91…/92… отбрасываем */
+function parse(v) {
+  var s = clean(layout(v)).toUpperCase();
+  if (!s) return { key: '', pre: '', raw: '', gtin: '' };
+  var m = s.match(/^01(\d{14})21(.+)$/);
+  if (m) {
+    var ser = m[2];
+    if (ser.length > 13) ser = ser.slice(0, 13);
+    return { key: m[1] + '|' + ser, pre: s.slice(0, 31), raw: s, gtin: m[1] };
+  }
+  return { key: s, pre: s.slice(0, 31), raw: s, gtin: '' };
+}
+
+function p2(n) { return n < 10 ? '0' + n : '' + n; }
+function hhmmss(ts) { var d = new Date(ts); return p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
+function fileStamp() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()); }
+function slug(s) {
+  return String(s || 'apteka').toLowerCase()
+    .replace(/[^a-zа-я0-9]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'apteka';
+}
+
+/* ------------------------------------------------ звук ---------------- */
+var ac = null;
+function beep(kind) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'square';
+    o.frequency.value = kind === 'ok' ? 950 : kind === 'dup' ? 520 : 220;
+    g.gain.setValueAtTime(0.05, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (kind === 'ok' ? 0.09 : 0.26));
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + (kind === 'ok' ? 0.1 : 0.28));
+  } catch (e) {}
+}
+
+function toast(msg, kind) {
+  var t = document.createElement('div');
+  t.className = 'toast ' + (kind || '');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(function () { t.style.transition = '.25s'; t.style.opacity = '0'; }, 2600);
+  setTimeout(function () { t.remove(); }, 2900);
+}
+
+/* ------------------------------------------------ аптеки -------------- */
+function newShop(name) {
+  return {
+    id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name: name, fileName: '', createdAt: Date.now(),
+    list: [], extra: [], feed: []
+  };
+}
+function shopById(id) {
+  for (var i = 0; i < DB.shops.length; i++) if (DB.shops[i].id === id) return DB.shops[i];
+  return null;
+}
+function shopStat(s) {
+  var total = s.list.length, done = 0;
+  for (var i = 0; i < s.list.length; i++) if (s.list[i].at) done++;
+  return { total: total, done: done, left: total - done, extra: s.extra.length };
+}
+
+/* ------------------------------------------------ индекс -------------- */
+function reindex() {
+  idxKey = new Map(); idxPre = new Map(); idxRaw = new Map();
+  if (!shop) return;
+  shop.list.forEach(function (it, i) {
+    if (!idxKey.has(it.key)) idxKey.set(it.key, i);
+    if (it.pre && !idxPre.has(it.pre)) idxPre.set(it.pre, i);
+    if (it.raw && !idxRaw.has(it.raw)) idxRaw.set(it.raw, i);
+  });
+}
+function locate(p) {
+  if (idxKey.has(p.key)) return idxKey.get(p.key);
+  if (p.pre && idxPre.has(p.pre)) return idxPre.get(p.pre);
+  if (p.raw && idxRaw.has(p.raw)) return idxRaw.get(p.raw);
+  return -1;
+}
+function drugs() {
+  var m = new Map();
+  shop.list.forEach(function (it) {
+    var g = it.gtin || it.key, r = m.get(g);
+    if (!r) { r = { gtin: it.gtin || '—', name: it.name || '', total: 0, done: 0 }; m.set(g, r); }
+    if (!r.name && it.name) r.name = it.name;
+    r.total++;
+    if (it.at) r.done++;
+  });
+  var out = [];
+  m.forEach(function (r) { r.left = r.total - r.done; out.push(r); });
+  return out;
+}
+
+/* ------------------------------------------------ хранение ------------
+   Пишем компактно: производные поля считаются заново при загрузке, а
+   названия хранятся один раз на GTIN, а не у каждого кода — иначе десяток
+   аптек не влезает в хранилище браузера.                                  */
+function packShop(s) {
+  var names = {}, rows = [];
+  s.list.forEach(function (it) {
+    if (it.gtin && it.name && !names[it.gtin]) names[it.gtin] = it.name;
+  });
+  s.list.forEach(function (it) {
+    var shared = it.gtin && names[it.gtin] === it.name;
+    if (shared) rows.push([it.code, it.at || 0]);
+    else rows.push([it.code, it.at || 0, it.name || '']);
+  });
+  return {
+    id: s.id, name: s.name, fileName: s.fileName, createdAt: s.createdAt,
+    names: names, rows: rows,
+    extra: s.extra.map(function (e) { return [e.code, e.at]; }),
+    feed: s.feed
+  };
+}
+function unpackShop(p) {
+  var s = {
+    id: p.id, name: p.name, fileName: p.fileName || '', createdAt: p.createdAt || Date.now(),
+    list: [], extra: [], feed: p.feed || []
+  };
+  var names = p.names || {};
+  (p.rows || []).forEach(function (r) {
+    var q = parse(r[0]);
+    s.list.push({
+      code: r[0], name: r.length > 2 ? r[2] : (names[q.gtin] || ''),
+      key: q.key, pre: q.pre, raw: q.raw, gtin: q.gtin,
+      at: r[1] || null
+    });
+  });
+  (p.extra || []).forEach(function (e) {
+    var q = parse(e[0]);
+    s.extra.push({ code: e[0], key: q.key, at: e[1] });
+  });
+  return s;
+}
+
+var tmr = null;
+function keep() {
+  clearTimeout(tmr);
+  tmr = setTimeout(function () {
+    try {
+      localStorage.setItem(LS, JSON.stringify({
+        v: 4, activeId: DB.activeId, shops: DB.shops.map(packShop)
+      }));
+    } catch (e) {
+      toast('Не хватает места в браузере — выгрузите и удалите завершённые аптеки', 'bad');
+    }
+  }, 300);
+}
+function restore() {
+  try {
+    var r = localStorage.getItem(LS);
+    if (!r) return false;
+    var d = JSON.parse(r);
+    if (!d || !Array.isArray(d.shops)) return false;
+    DB = { v: 4, activeId: d.activeId || null, shops: d.shops.map(unpackShop) };
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ------------------------------------------------ разбор файла -------- */
+function splitter(text) {
+  var line = text.split(/\r?\n/).filter(function (l) { return l.trim(); })[0] || '';
+  var c = { ';': (line.match(/;/g) || []).length, '\t': (line.match(/\t/g) || []).length, ',': (line.match(/,/g) || []).length };
+  var best = ';', max = -1;
+  for (var d in c) if (c[d] > max) { max = c[d]; best = d; }
+  return max > 0 ? best : ';';
+}
+function fromText(text) {
+  text = text.replace(/^\uFEFF/, '').replace(/^sep=.\r?\n/i, '');
+  var d = splitter(text);
+  return text.split(/\r?\n/).filter(function (l) { return l.trim(); }).map(function (l) {
+    var c = l.split(d).map(function (x) { return x.replace(/^\s*"?|"?\s*$/g, ''); });
+    return [c[0] || '', c[1] || ''];
+  });
+}
+function isHead(row) {
+  var a = String(row[0] || '').toLowerCase();
+  return /код|code|kod|киз|sgtin/.test(a) && !/^\d{6,}/.test(a);
+}
+
+function ingest(rows, fname) {
+  if (!shop) return;
+  var list = [], seen = {}, dup = 0, skip = 0;
+  rows.forEach(function (row, i) {
+    var codeIn = String(row[0] == null ? '' : row[0]).trim();
+    var name = String(row[1] == null ? '' : row[1]).trim();
+    if (i === 0 && isHead(row)) return;
+    if (!codeIn) { skip++; return; }
+    var p = parse(codeIn);
+    if (!p.key || p.key.length < 6) { skip++; return; }
+    if (seen[p.key]) { dup++; return; }
+    seen[p.key] = 1;
+    list.push({ code: clean(codeIn), name: name, key: p.key, pre: p.pre, raw: p.raw, gtin: p.gtin, at: null });
+  });
+
+  if (!list.length) { say('В файле не нашлось ни одного кода. Проверьте: 1-й столбец — код, 2-й — название.', true); return; }
+
+  var prev = {};
+  shop.list.forEach(function (it) { if (it.at) prev[it.key] = it.at; });
+  var back = 0;
+  list.forEach(function (it) { if (prev[it.key]) { it.at = prev[it.key]; back++; } });
+
+  shop.list = list; shop.fileName = fname || '';
+  reindex();
+
+  var keepExtra = [];
+  shop.extra.forEach(function (e) {
+    var i = locate(parse(e.code));
+    if (i >= 0) { if (!shop.list[i].at) shop.list[i].at = e.at; }
+    else keepExtra.push(e);
+  });
+  shop.extra = keepExtra;
+
+  pickedGtin = null; forceIntro = false;
+  keep(); paint();
+
+  var msg = 'Загружено кодов: ' + list.length;
+  if (dup) msg += ' · дубликатов пропущено: ' + dup;
+  if (skip) msg += ' · пустых строк: ' + skip;
+  if (back) msg += ' · восстановлено отсканированных: ' + back;
+  say(msg, false);
+  toast('Список загружен: ' + list.length + ' кодов', 'ok');
+  $('scan').focus();
+}
+
+function say(text, bad) {
+  var n = $('note');
+  n.textContent = text;
+  n.className = 'note' + (bad ? ' bad' : '');
+}
+
+function takeFile(f) {
+  var rd = new FileReader();
+  rd.onerror = function () { say('Не удалось прочитать файл', true); };
+  if (/\.(xlsx|xls|xlsm)$/i.test(f.name)) {
+    rd.onload = function (e) {
+      try {
+        var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        var sh = wb.Sheets[wb.SheetNames[0]];
+        ingest(XLSX.utils.sheet_to_json(sh, { header: 1, raw: false, defval: '' }), f.name);
+      } catch (err) { say('Ошибка чтения Excel: ' + err.message, true); }
+    };
+    rd.readAsArrayBuffer(f);
+  } else {
+    rd.onload = function (e) { ingest(fromText(e.target.result), f.name); };
+    rd.readAsText(f, 'utf-8');
+  }
+}
+
+/* ------------------------------------------------ сканирование -------- */
+function verdict(kind, head, sub) {
+  var r = $('readout');
+  r.className = 'readout' + (kind ? ' ' + kind : '');
+  $('sign').textContent = kind === 'ok' ? '✓' : kind === 'dup' ? '!' : kind === 'bad' ? '✕' : '⌁';
+  $('rhead').textContent = head;
+  $('rsub').textContent = sub || '';
+  if (kind) { r.classList.remove('pulse'); void r.offsetWidth; r.classList.add('pulse'); }
+}
+function pushFeed(kind, who, code) {
+  shop.feed.unshift({ kind: kind, who: who, code: code, at: Date.now() });
+  if (shop.feed.length > MAX_FEED) shop.feed.length = MAX_FEED;
+}
+
+function submit(v) {
+  if (!shop) return;
+  var p = parse(v);
+  if (!p.raw || p.raw.length < 6) return;
+  if (!shop.list.length) { beep('bad'); verdict('bad', 'Список из Есмет не загружен', p.raw); return; }
+
+  var i = locate(p);
+  if (i >= 0) {
+    var it = shop.list[i];
+    if (it.at) {
+      beep('dup');
+      verdict('dup', 'Уже сканировали · ' + (it.name || 'без названия'), it.code + '  (' + hhmmss(it.at) + ')');
+      pushFeed('dup', it.name || 'без названия', it.code);
+    } else {
+      it.at = Date.now();
+      beep('ok');
+      verdict('ok', 'Найдено · ' + (it.name || 'без названия'), it.code);
+      pushFeed('ok', it.name || 'без названия', it.code);
+    }
+  } else {
+    var known = shop.extra.some(function (e) { return e.key === p.key; });
+    if (!known) {
+      shop.extra.push({ code: p.raw, key: p.key, at: Date.now() });
+      beep('bad');
+      verdict('bad', 'Нет в списке Есмет', p.raw);
+      pushFeed('bad', 'нет в списке', p.raw);
+    } else {
+      beep('dup');
+      verdict('dup', 'Уже сканировали (нет в списке)', p.raw);
+      pushFeed('dup', 'нет в списке', p.raw);
+    }
+  }
+  keep(); paint();
+}
+
+function wireScanner() {
+  var inp = $('scan'), idle = null;
+  function fire() {
+    var v = inp.value; inp.value = '';
+    clearTimeout(idle);
+    if (v.trim()) submit(v);
+  }
+  inp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); fire(); }
+  });
+  inp.addEventListener('input', function () {
+    clearTimeout(idle);
+    if (inp.value.trim().length >= 8) idle = setTimeout(fire, 180);
+  });
+  function refocus() {
+    if (!shop || !shop.list.length || forceIntro) return;
+    var a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
+    inp.focus();
+  }
+  document.addEventListener('click', function () { setTimeout(refocus, 0); });
+  document.addEventListener('keydown', function (e) {
+    if (!shop) return;
+    var a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
+    if (e.key.length === 1) $('scan').focus();
+  });
+  setInterval(refocus, 1500);
+}
+
+/* ------------------------------------------------ главный экран ------- */
+function paintHome() {
+  var grid = $('shopGrid');
+  grid.innerHTML = '';
+  var tShops = DB.shops.length, tCodes = 0, tDone = 0, tLeft = 0;
+
+  DB.shops.forEach(function (s) {
+    var st = shopStat(s);
+    tCodes += st.total; tDone += st.done; tLeft += st.left;
+    var pc = st.total ? Math.round(st.done / st.total * 100) : 0;
+
+    var card = document.createElement('article');
+    card.className = 'shop' + (st.total && !st.left ? ' done' : '');
+    card.innerHTML =
+      '<div class="shop-top"><h3></h3><div class="tools">' +
+      '<button class="tool ren" title="Переименовать">✎</button>' +
+      '<button class="tool del" title="Удалить аптеку">🗑</button></div></div>' +
+      '<div class="meta"></div>' +
+      '<div class="nums"><b></b><span></span></div>' +
+      '<div class="bar"><i style="width:' + pc + '%"></i></div>';
+
+    card.querySelector('h3').textContent = s.name;
+    card.querySelector('.meta').textContent = st.total
+      ? (s.fileName ? s.fileName + ' · ' : '') + st.total + ' кодов · отсканировано ' + st.done + ' (' + pc + '%)'
+      : 'список не загружен';
+    card.querySelector('.nums b').textContent = st.total ? st.left : '—';
+    card.querySelector('.nums span').textContent = st.total
+      ? (st.left ? 'осталось списать' : 'всё отсканировано')
+      : 'загрузите список из Есмет';
+
+    card.addEventListener('click', function (e) {
+      if (e.target.closest('.tools') || e.target.classList.contains('rename')) return;
+      openShop(s.id);
+    });
+    card.querySelector('.ren').addEventListener('click', function () { renameShop(card, s); });
+    card.querySelector('.del').addEventListener('click', function () {
+      if (!confirm('Удалить аптеку «' + s.name + '» вместе со всеми её кодами и сканами?')) return;
+      DB.shops = DB.shops.filter(function (x) { return x.id !== s.id; });
+      if (DB.activeId === s.id) { DB.activeId = null; shop = null; }
+      keep(); paint();
+      toast('Аптека удалена');
+    });
+
+    grid.appendChild(card);
+  });
+
+  $('noShops').classList.toggle('hidden', tShops > 0);
+  $('totals').classList.toggle('hidden', tShops === 0);
+  $('tShops').textContent = tShops;
+  $('tCodes').textContent = tCodes;
+  $('tDone').textContent = tDone;
+  $('tLeft').textContent = tLeft;
+}
+
+function renameShop(card, s) {
+  var h3 = card.querySelector('h3');
+  if (!h3) return;
+  var inp = document.createElement('input');
+  inp.className = 'rename';
+  inp.value = s.name;
+  h3.replaceWith(inp);
+  inp.focus(); inp.select();
+  var closed = false;
+  var finish = function (save) {
+    if (closed) return;
+    closed = true;
+    var v = inp.value.trim();
+    if (save && v) { s.name = v; keep(); }
+    paint();
+  };
+  inp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') finish(true);
+    if (e.key === 'Escape') finish(false);
+  });
+  inp.addEventListener('blur', function () { finish(true); });
+  inp.addEventListener('click', function (e) { e.stopPropagation(); });
+}
+
+function openShop(id) {
+  DB.activeId = id;
+  shop = shopById(id);
+  pickedGtin = null; forceIntro = false; tab = 'left';
+  syncTabs();
+  reindex();
+  verdict('', 'Готов к сканированию', 'поле держит фокус само — просто наводите сканер');
+  $('note').className = 'note hidden';
+  keep(); paint();
+  if (shop && shop.list.length) $('scan').focus();
+}
+function goHome() {
+  DB.activeId = null; shop = null;
+  keep(); paint();
+}
+
+/* ------------------------------------------------ экран аптеки -------- */
+function rowsOf(which) {
+  var out;
+  if (which === 'left') {
+    out = shop.list.filter(function (it) { return !it.at; })
+      .map(function (it) { return { code: it.code, name: it.name, gtin: it.gtin, at: null, ref: it }; });
+  } else if (which === 'done') {
+    out = shop.list.filter(function (it) { return it.at; }).sort(function (a, b) { return b.at - a.at; })
+      .map(function (it) { return { code: it.code, name: it.name, gtin: it.gtin, at: it.at, ref: it }; });
+  } else {
+    out = shop.extra.slice().sort(function (a, b) { return b.at - a.at; })
+      .map(function (e) { return { code: e.code, name: '—', gtin: '', at: e.at, ref: e }; });
+  }
+  if (pickedGtin && which !== 'extra') out = out.filter(function (r) { return r.gtin === pickedGtin; });
+  return out;
+}
+
+function paintDrugs(list) {
+  var q = $('seekDrug').value.trim().toLowerCase();
+  var rows = list.filter(function (g) {
+    return !q || (g.name || '').toLowerCase().indexOf(q) >= 0 || g.gtin.indexOf(q) >= 0;
+  }).sort(function (a, b) { return (b.left - a.left) || (a.name || '').localeCompare(b.name || ''); });
+
+  var body = $('drugBody');
+  body.innerHTML = '';
+  $('drugBlank').classList.toggle('hidden', rows.length > 0);
+  $('drugBlank').textContent = q ? 'Ничего не найдено' : 'Нет данных';
+
+  var frag = document.createDocumentFragment();
+  rows.forEach(function (g) {
+    var pc = g.total ? Math.round(g.done / g.total * 100) : 0;
+    var tr = document.createElement('tr');
+    if (!g.left) tr.className = 'full';
+    if (pickedGtin && pickedGtin === g.gtin) tr.className += ' sel';
+    tr.innerHTML =
+      '<td><span class="drug"></span><span class="gtin"></span></td>' +
+      '<td class="n">' + g.total + '</td>' +
+      '<td class="n">' + g.done + '</td>' +
+      '<td class="n"><span class="rest-n' + (g.left ? '' : ' zero') + '">' + g.left + '</span></td>' +
+      '<td class="w"><div class="bar"><i style="width:' + pc + '%"></i></div></td>';
+    tr.querySelector('.drug').textContent = g.name || 'без названия';
+    tr.querySelector('.gtin').textContent = g.gtin;
+    tr.addEventListener('click', function () {
+      pickedGtin = (pickedGtin === g.gtin) ? null : g.gtin;
+      if (pickedGtin) { tab = 'left'; syncTabs(); }
+      paint();
+    });
+    frag.appendChild(tr);
+  });
+  body.appendChild(frag);
+}
+
+function paintFeed() {
+  var ul = $('feed');
+  ul.innerHTML = '';
+  if (!shop.feed.length) { ul.innerHTML = '<li class="none">пока пусто</li>'; return; }
+  shop.feed.forEach(function (r) {
+    var li = document.createElement('li');
+    li.className = r.kind;
+    li.title = r.code;
+    li.innerHTML = '<b></b><span class="who"></span><span class="at">' + hhmmss(r.at) + '</span>';
+    li.querySelector('.who').textContent = r.who;
+    ul.appendChild(li);
+  });
+}
+
+function paintCodes() {
+  var q = $('seekCode').value.trim().toLowerCase();
+  var rows = rowsOf(tab);
+  if (q) rows = rows.filter(function (r) {
+    return r.code.toLowerCase().indexOf(q) >= 0 || (r.name || '').toLowerCase().indexOf(q) >= 0;
+  });
+
+  var body = $('codeBody');
+  body.innerHTML = '';
+  $('codeBlank').classList.toggle('hidden', rows.length > 0);
+  $('codeBlank').textContent =
+    tab === 'left' ? (shop.list.length ? 'Всё отсканировано' : 'Загрузите список') :
+    tab === 'done' ? 'Пока ничего не отсканировано' : 'Лишних кодов нет';
+
+  var frag = document.createDocumentFragment();
+  rows.slice(0, MAX_ROWS).forEach(function (r) {
+    var sym = tab === 'left' ? '✓' : tab === 'done' ? '↺' : '✕';
+    var ttl = tab === 'left' ? 'Отметить вручную' : tab === 'done' ? 'Отменить скан' : 'Убрать из лишних';
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="code"></td><td></td>' +
+      '<td class="t">' + (r.at ? hhmmss(r.at) : '') + '</td>' +
+      '<td class="x"><button class="mini" type="button" title="' + ttl + '">' + sym + '</button></td>';
+    tr.children[0].textContent = r.code;
+    tr.children[1].textContent = r.name || '';
+    tr.querySelector('.mini').addEventListener('click', function () {
+      if (tab === 'left') r.ref.at = Date.now();
+      else if (tab === 'done') r.ref.at = null;
+      else shop.extra = shop.extra.filter(function (e) { return e !== r.ref; });
+      keep(); paint();
+    });
+    frag.appendChild(tr);
+  });
+  body.appendChild(frag);
+
+  $('tally').textContent = rows.length > MAX_ROWS
+    ? 'показано ' + MAX_ROWS + ' из ' + rows.length
+    : 'строк: ' + rows.length;
+}
+
+function syncTabs() {
+  var els = document.querySelectorAll('.tab');
+  for (var i = 0; i < els.length; i++) els[i].setAttribute('aria-selected', els[i].dataset.tab === tab ? 'true' : 'false');
+}
+
+function paint() {
+  var inShop = !!shop;
+  $('home').classList.toggle('hidden', inShop);
+  $('shopView').classList.toggle('hidden', !inShop);
+  $('workActions').classList.toggle('hidden', !inShop);
+
+  if (!inShop) {
+    $('title').textContent = 'Сверка маркировки Есмет';
+    var n = DB.shops.length;
+    $('ctx').textContent = n ? (n + (n === 1 ? ' аптека' : (n < 5 ? ' аптеки' : ' аптек'))) : 'аптеки не созданы';
+    paintHome();
+    return;
+  }
+
+  var has = shop.list.length > 0;
+  $('intro').classList.toggle('hidden', has && !forceIntro);
+  $('work').classList.toggle('hidden', !has);
+  $('again').classList.toggle('hidden', !has);
+  $('expLeft').classList.toggle('hidden', !has);
+  $('expAll').classList.toggle('hidden', !has);
+  $('copyLeft').classList.toggle('hidden', !has);
+  $('wipe').classList.toggle('hidden', !has);
+
+  $('title').textContent = shop.name;
+
+  if (!has) { $('ctx').textContent = 'список не загружен'; return; }
+
+  var total = shop.list.length;
+  var done = shop.list.filter(function (it) { return it.at; }).length;
+  var left = total - done;
+  var gs = drugs();
+  var pc = total ? Math.round(done / total * 100) : 0;
+
+  $('ctx').textContent = (shop.fileName ? shop.fileName + ' · ' : '') + total + ' кодов · ' + gs.length + ' препаратов';
+
+  $('mTotal').textContent = total;
+  $('mDone').textContent = done;
+  $('mLeft').textContent = left;
+  $('mExtra').textContent = shop.extra.length;
+  $('fTotal').textContent = 'препаратов: ' + gs.length;
+  $('fDone').textContent = pc + '% списка';
+  $('fLeft').textContent = 'препаратов с остатком: ' + gs.filter(function (g) { return g.left > 0; }).length;
+
+  $('fill').style.width = pc + '%';
+  $('rest').style.width = (100 - pc) + '%';
+  $('pct').textContent = pc + '%';
+
+  $('cLeft').textContent = left;
+  $('cDone').textContent = done;
+  $('cExtra').textContent = shop.extra.length;
+
+  if (pickedGtin) {
+    var g = gs.filter(function (x) { return x.gtin === pickedGtin; })[0];
+    $('chip').classList.remove('hidden');
+    $('chipText').textContent = 'только: ' + ((g && g.name) || pickedGtin);
+  } else $('chip').classList.add('hidden');
+
+  paintDrugs(gs);
+  paintFeed();
+  paintCodes();
+}
+
+/* ------------------------------------------------ выгрузка ------------
+   Локально сохраняем настоящий .xlsx; в опубликованной версии песочница
+   этого не позволяет — там отдаём CSV (Excel открывает его столбцами).   */
+function leftRows() { return shop.list.filter(function (it) { return !it.at; }); }
+
+function csvOf(header, rows) {
+  var esc = function (v) { return String(v == null ? '' : v).replace(/;/g, ','); };
+  var out = '\uFEFF' + 'sep=;\r\n' + header.join(';') + '\r\n';
+  rows.forEach(function (r) { out += r.map(esc).join(';') + '\r\n'; });
+  return out;
+}
+function tsvOf(header, rows) {
+  var out = header.join('\t') + '\r\n';
+  rows.forEach(function (r) { out += r.map(function (v) { return String(v == null ? '' : v).replace(/\t/g, ' '); }).join('\t') + '\r\n'; });
+  return out;
+}
+function xlsxDownload(base, sheets) {
+  var wb = XLSX.utils.book_new();
+  sheets.forEach(function (sh) {
+    var ws = XLSX.utils.aoa_to_sheet([sh.header].concat(sh.rows));
+    ws['!cols'] = sh.cols || [{ wch: 46 }, { wch: 52 }, { wch: 12 }];
+    XLSX.utils.book_append_sheet(wb, ws, sh.title);
+  });
+  XLSX.writeFile(wb, base + '.xlsx');
+}
+
+function handOff(base, sheets, okMsg) {
+  if (!dl) {
+    try { xlsxDownload(base, sheets); toast(okMsg, 'ok'); }
+    catch (e) { toast('Не удалось сохранить файл', 'bad'); }
+    return;
+  }
+  var first = sheets[0];
+  dl.save({ filename: base + '.csv', data: csvOf(first.header, first.rows) })
+    .then(function () { toast(okMsg, 'ok'); })
+    .catch(function (err) {
+      var code = err && err.code;
+      if (code === 'extension_not_enabled' || code === 'rejected_extension') {
+        return dl.save({ filename: base + '.txt', data: tsvOf(first.header, first.rows) })
+          .then(function () { toast(okMsg + ' (txt, открывается в Excel)', 'ok'); });
+      }
+      throw err;
+    })
+    .catch(function (err) {
+      var code = err && err.code;
+      if (code === 'declined') toast('Сохранение отменено');
+      else if (code === 'rate_limited') toast('Слишком часто — повторите через пару секунд', 'bad');
+      else toast('Не удалось сохранить файл — используйте «Копировать коды»', 'bad');
+    });
+}
+
+function exportLeft() {
+  var rows = leftRows();
+  if (!rows.length) { toast('Остатка нет — всё отсканировано', 'ok'); return; }
+  handOff('ostatok_' + slug(shop.name) + '_' + fileStamp(),
+    [{ title: 'На списание', header: ['Код идентификации', 'Название лекарства'],
+       rows: rows.map(function (it) { return [it.code, it.name || '']; }),
+       cols: [{ wch: 46 }, { wch: 52 }] }],
+    'Выгружено ' + rows.length + ' кодов на списание');
+}
+
+function exportAll() {
+  if (!shop.list.length && !shop.extra.length) { toast('Нечего выгружать', 'bad'); return; }
+  var flat = [];
+  shop.list.forEach(function (it) {
+    flat.push([it.at ? 'отсканирован' : 'ОСТАТОК', it.code, it.name || '', it.at ? hhmmss(it.at) : '']);
+  });
+  shop.extra.forEach(function (e) { flat.push(['нет в списке', e.code, '', hhmmss(e.at)]); });
+  flat.sort(function (a, b) { return a[0] === b[0] ? 0 : (a[0] === 'ОСТАТОК' ? -1 : 1); });
+
+  var gs = drugs().sort(function (a, b) { return b.left - a.left; })
+    .map(function (g) { return [g.name || '', g.gtin, g.total, g.done, g.left]; });
+
+  handOff('otchet_' + slug(shop.name) + '_' + fileStamp(), [
+    { title: 'Все коды', header: ['Статус', 'Код идентификации', 'Название лекарства', 'Время скана'],
+      rows: flat, cols: [{ wch: 14 }, { wch: 46 }, { wch: 52 }, { wch: 12 }] },
+    { title: 'По препаратам', header: ['Препарат', 'GTIN', 'Всего', 'Отсканировано', 'Осталось'],
+      rows: gs, cols: [{ wch: 52 }, { wch: 18 }, { wch: 10 }, { wch: 14 }, { wch: 10 }] }
+  ], 'Полный отчёт выгружен');
+}
+
+function copyLeft() {
+  var rows = leftRows();
+  if (!rows.length) { toast('Остатка нет — всё отсканировано', 'ok'); return; }
+  var text = rows.map(function (it) { return it.code + '\t' + (it.name || ''); }).join('\n');
+  var done = function () { toast('Скопировано ' + rows.length + ' кодов — вставляйте в Excel', 'ok'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); }
+  catch (e) { toast('Скопировать не удалось', 'bad'); }
+  ta.remove();
+}
+
+/* ------------------------------------------------ события ------------- */
+function wireUi() {
+  var box = $('newShopBox'), nameInp = $('newShopName');
+  $('addShop').addEventListener('click', function () {
+    box.classList.remove('hidden');
+    nameInp.value = '';
+    nameInp.focus();
+  });
+  $('cancelShop').addEventListener('click', function () { box.classList.add('hidden'); });
+  function createShop() {
+    var v = nameInp.value.trim();
+    if (!v) { toast('Введите название аптеки', 'bad'); nameInp.focus(); return; }
+    var s = newShop(v);
+    DB.shops.push(s);
+    box.classList.add('hidden');
+    keep();
+    openShop(s.id);
+    toast('Аптека «' + v + '» создана — загрузите список из Есмет', 'ok');
+  }
+  $('createShop').addEventListener('click', createShop);
+  nameInp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') createShop();
+    if (e.key === 'Escape') box.classList.add('hidden');
+  });
+  $('toHome').addEventListener('click', goHome);
+
+  var drop = $('drop'), file = $('file');
+  $('pick').addEventListener('click', function (e) { e.stopPropagation(); file.click(); });
+  drop.addEventListener('click', function () { file.click(); });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+  file.addEventListener('change', function () { if (file.files[0]) takeFile(file.files[0]); file.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) { var f = e.dataTransfer.files[0]; if (f) takeFile(f); });
+
+  $('loadRaw').addEventListener('click', function () {
+    var t = $('raw').value;
+    if (!t.trim()) { toast('Поле пустое', 'bad'); return; }
+    ingest(fromText(t), 'вставлено вручную');
+  });
+
+  $('again').addEventListener('click', function () {
+    forceIntro = !forceIntro;
+    paint();
+    if (forceIntro) $('intro').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  var tabs = document.querySelectorAll('.tab');
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener('click', function () { tab = this.dataset.tab; syncTabs(); paint(); });
+  }
+  $('seekCode').addEventListener('input', paintCodes);
+  $('seekDrug').addEventListener('input', function () { paintDrugs(drugs()); });
+  $('chipOff').addEventListener('click', function () { pickedGtin = null; paint(); });
+
+  $('expLeft').addEventListener('click', exportLeft);
+  $('expAll').addEventListener('click', exportAll);
+  $('copyLeft').addEventListener('click', copyLeft);
+
+  $('wipe').addEventListener('click', function () {
+    if (!shop) return;
+    if (!confirm('Очистить результаты сканирования в аптеке «' + shop.name + '»?\n\nСписок кодов останется.')) return;
+    shop.list.forEach(function (it) { it.at = null; });
+    shop.extra = []; shop.feed = [];
+    pickedGtin = null;
+    verdict('', 'Готов к сканированию', 'поле держит фокус само — просто наводите сканер');
+    keep(); paint();
+    toast('Сканы очищены');
+  });
+}
+
+/* ------------------------------------------------ старт --------------- */
+wireUi();
+wireScanner();
+if (restore()) {
+  if (DB.activeId) { shop = shopById(DB.activeId); reindex(); }
+  if (DB.shops.length) toast('Восстановлено аптек: ' + DB.shops.length, 'ok');
+}
+paint();
+if (shop && shop.list.length) $('scan').focus();
+
+if (window.claude && window.claude.use) {
+  window.claude.use('downloads').then(function (ns) { dl = ns; }).catch(function () { dl = null; });
+}
+})();
+</script>

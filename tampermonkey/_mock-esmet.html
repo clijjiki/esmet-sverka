@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Макет · КМ на хранении</title>
+<style>
+  body{font:14px "Segoe UI",Arial,sans-serif;margin:24px;color:#222;background:#fafafa}
+  table{border-collapse:collapse;width:100%;max-width:900px;background:#fff}
+  th,td{border:1px solid #ddd;padding:8px 10px;text-align:left}
+  th{background:#f0f2f5}
+  .itemBtn{padding:5px 12px;cursor:pointer}
+  .page-info{margin:10px 0;color:#555}
+  .page-link{padding:4px 12px;margin-right:6px;cursor:pointer}
+  button.back{margin-bottom:14px;padding:6px 14px;cursor:pointer}
+  h3{margin:0 0 12px}
+</style>
+</head>
+<body>
+
+<app-gtin-info id="list">
+  <h3>КМ на хранении</h3>
+  <div id="numberOfDocumentsFound">Найдено: 5</div>
+  <table>
+    <thead><tr><th>№</th><th>GTIN</th><th>Наименование товара</th><th>Статус</th><th>Действие</th></tr></thead>
+    <tbody id="listBody"></tbody>
+  </table>
+  <div class="page-info"></div>
+  <app-pagination>
+    <button class="page-link" id="lPrev"><i class="uil-angle-left-b">‹</i></button>
+    <button class="page-link" id="lNext"><i class="uil-angle-right-b">›</i></button>
+  </app-pagination>
+</app-gtin-info>
+
+<app-gtin-transcript id="card" style="display:none">
+  <button class="back">← Назад</button>
+  <h3 class="title"></h3>
+  <table>
+    <thead><tr><th>Код идентификации</th><th>Статус</th></tr></thead>
+    <tbody id="cardBody"></tbody>
+  </table>
+  <div class="page-info"></div>
+  <app-pagination>
+    <button class="page-link" id="cPrev"><i class="uil-angle-left-b">‹</i></button>
+    <button class="page-link" id="cNext"><i class="uil-angle-right-b">›</i></button>
+  </app-pagination>
+</app-gtin-transcript>
+
+<script>
+/* ---------- данные макета ---------- */
+var DRUGS = [
+  { gtin:'04678770001510', name:'Аспирин Кардио 100мг №28, таб. п/о',   n: 3  },
+  { gtin:'04678770001520', name:'Парацетамол 500мг №10, таб.',          n: 7  },
+  { gtin:'04678770001530', name:'Ибупрофен 200мг №30, капс.',           n: 12 },
+  { gtin:'04678770001540', name:'Амоксициллин 500мг №16, капс.',        n: 2  },
+  { gtin:'04678770001550', name:'Цитрамон П №10, таб.',                 n: 5  }
+];
+DRUGS.forEach(function(d){
+  d.codes = [];
+  for (var i=1;i<=d.n;i++){
+    d.codes.push('01'+d.gtin+'21'+('SER'+String(i).padStart(10,'0')));
+  }
+});
+
+var LIST_PAGE = 3, CARD_PAGE = 5;
+var listStart = 1, cardStart = 1, current = null;
+var LAG = 60;   // имитация задержки отрисовки Angular
+
+function renderList(){
+  var body = document.getElementById('listBody');
+  body.innerHTML = '';
+  var slice = DRUGS.slice(listStart-1, listStart-1+LIST_PAGE);
+  slice.forEach(function(d, i){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>'+(listStart+i)+'</td>'+
+                   '<td class="gtin">'+d.gtin+'</td>'+
+                   '<td class="name">'+d.name+'</td>'+
+                   '<td>В обороте</td>'+
+                   '<td class="action"><button class="itemBtn">Расшифровка</button></td>';
+    tr.querySelector('.itemBtn').addEventListener('click', function(){ openCard(d); });
+    body.appendChild(tr);
+  });
+  var end = Math.min(listStart+LIST_PAGE-1, DRUGS.length);
+  document.querySelector('#list .page-info').textContent = listStart+'-'+end+' из '+DRUGS.length;
+  document.getElementById('lPrev').disabled = listStart <= 1;
+  document.getElementById('lNext').disabled = end >= DRUGS.length;
+}
+
+function renderCard(){
+  var body = document.getElementById('cardBody');
+  body.innerHTML = '';
+  var codes = current.codes.slice(cardStart-1, cardStart-1+CARD_PAGE);
+  codes.forEach(function(c){
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="cis">'+c+'</td><td>В обороте</td>';
+    body.appendChild(tr);
+  });
+  var end = Math.min(cardStart+CARD_PAGE-1, current.codes.length);
+  document.querySelector('#card .page-info').textContent = cardStart+'-'+end+' из '+current.codes.length;
+  document.getElementById('cPrev').disabled = cardStart <= 1;
+  document.getElementById('cNext').disabled = end >= current.codes.length;
+}
+
+function openCard(d){
+  current = d; cardStart = 1;
+  setTimeout(function(){
+    document.getElementById('list').style.display = 'none';
+    document.getElementById('card').style.display = '';
+    document.querySelector('#card .title').textContent = d.gtin + ' — ' + d.name;
+    renderCard();
+  }, LAG);
+}
+document.querySelector('button.back').addEventListener('click', function(){
+  setTimeout(function(){
+    document.getElementById('card').style.display = 'none';
+    document.getElementById('list').style.display = '';
+    renderList();
+  }, LAG);
+});
+document.getElementById('lNext').addEventListener('click', function(){
+  if (listStart+LIST_PAGE > DRUGS.length) return;
+  listStart += LIST_PAGE; setTimeout(renderList, LAG);
+});
+document.getElementById('lPrev').addEventListener('click', function(){
+  if (listStart <= 1) return;
+  listStart -= LIST_PAGE; setTimeout(renderList, LAG);
+});
+document.getElementById('cNext').addEventListener('click', function(){
+  if (cardStart+CARD_PAGE > current.codes.length) return;
+  cardStart += CARD_PAGE; setTimeout(renderCard, LAG);
+});
+document.getElementById('cPrev').addEventListener('click', function(){
+  if (cardStart <= 1) return;
+  cardStart -= CARD_PAGE; setTimeout(renderCard, LAG);
+});
+
+renderList();
+window.TOTAL_CODES = DRUGS.reduce(function(s,d){ return s+d.n; }, 0);
+</script>
+
+<script src="../vendor/xlsx.full.min.js"></script>
+<script src="esmet-collect.user.js"></script>
+</body>
+</html>
